@@ -1,1 +1,29 @@
-[{"InternalName":"ExplorersIceboxPlus","AssemblyVersion":"0.0.0.0"}]
+[
+  {
+    "Author": "Ice, kaldigo",
+    "Name": "Explorer's Icebox Plus",
+    "InternalName": "ExplorersIceboxPlus",
+    "AssemblyVersion": "1.1.0.4",
+    "Description": "Plan gathering across 24 Island Sanctuary routes. Set stock targets or track building and tool requirements through rank 20. Use /icebox on your own island. Requires vnavmesh. Disable the original Explorer's Icebox first because it uses the same commands.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/kaldigo/ExplorersIceboxPlus",
+    "Tags": [
+      "Island Sanctuary",
+      "Island",
+      "Gathering"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Gather island materials for stockpiles and Sanctuary progression.",
+    "AcceptsFeedback": true,
+    "DownloadLinkInstall": "https://github.com/kaldigo/ExplorersIceboxPlus/releases/download/v1.1.0.4/ExplorersIceboxPlus.zip",
+    "DownloadLinkUpdate": "https://github.com/kaldigo/ExplorersIceboxPlus/releases/download/v1.1.0.4/ExplorersIceboxPlus.zip",
+    "DownloadLinkTesting": "https://github.com/kaldigo/ExplorersIceboxPlus/releases/download/v1.1.0.4/ExplorersIceboxPlus.zip",
+    "IsTestingExclusive": false,
+    "IconUrl": "https://raw.githubusercontent.com/kaldigo/ExplorersIceboxPlus/v1.1.0.4/assets/icon.png",
+    "Changelog": "Island Sanctuary stockpile and progression modes with inventory-based route selection. Disable the original Icebox before using /icebox. Live gameplay validation is pending."
+  }
+]
