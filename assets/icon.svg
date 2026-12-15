@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Explorer's Icebox — island palm</title>
+  <defs>
+    <linearGradient id="silk">
+      <stop offset="0" stop-color="#00efbb"/>
+      <stop offset=".28" stop-color="#00e5d8"/>
+      <stop offset=".5" stop-color="#8887ff"/>
+      <stop offset=".73" stop-color="#d533ff"/>
+      <stop offset="1" stop-color="#f000ef"/>
+    </linearGradient>
+    <mask id="island" fill="white">
+      <circle cx="365" cy="216" r="43"/>
+      <path d="M217 173Q275 222 280 332H231Q243 246 205 184Z"/>
+      <path d="M214 160C157 86 79 123 76 182Q136 149 189 175C125 181 111 237 134 269Q158 213 213 187Q261 185 299 227C309 183 273 155 237 156Q271 121 330 132C308 77 241 83 222 130Q216 88 165 78Q201 115 214 160Z"/>
+      <path d="M96 356Q256 233 416 356Z"/>
+      <path d="M102 348H410M156 400H356" fill="none" stroke="white" stroke-width="28" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" fill="url(#silk)"/>
+  <rect x="10" y="10" width="492" height="492" rx="11" fill="#100f10"/>
+  <rect x="76" y="76" width="340" height="340" fill="url(#silk)" mask="url(#island)"/>
+</svg>

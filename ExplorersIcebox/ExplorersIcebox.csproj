@@ -2,9 +2,11 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 
     <PropertyGroup>
-        <Version>1.1.0.3</Version>
-        <Description>Pop open a cold one while the tedious parts of exploration is handled by your good friend cousin robby.</Description>
-        <PackageProjectUrl>https://github.com/goatcorp/ExplorersIcebox</PackageProjectUrl>
+        <Version>1.1.0.4</Version>
+        <AssemblyName>ExplorersIceboxPlus</AssemblyName>
+        <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+        <Description>Plan Island Sanctuary gathering for stockpiles and rank progression.</Description>
+        <PackageProjectUrl>https://github.com/kaldigo/ExplorersIceboxPlus</PackageProjectUrl>
         <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
         <IsPackable>true</IsPackable>
         <RootNamespace>ExplorersIcebox</RootNamespace>
@@ -13,7 +15,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <Content Include="ExplorersIcebox.json"/>
+        <Content Include="ExplorersIceboxPlus.json"/>
         <InternalsVisibleTo Include="Checks" />
     </ItemGroup>
 

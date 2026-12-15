@@ -1,3 +1,9 @@
+# Explorer’s Icebox Plus
+
+[Installation, modes and verification](PLANNER.md) · [Upstream source](https://github.com/LeontopodiumNivale14/Explorers-Icebox)
+
+This fork adds Stockpile and Progression to the original modes. Open `/icebox` on your island. The original documentation follows.
+
 # Explorer's Icebox
 
 ### âžœ What is this?

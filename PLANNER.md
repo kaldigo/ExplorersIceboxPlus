@@ -1,10 +1,10 @@
 # Explorerâ€™s Icebox local planner
 
-Local modification dated 2026-12-15 on branch `codex/island-planner`. [Publisher feed](https://raw.githubusercontent.com/LeontopodiumNivale14/MyDalamudPlugins/main/pluginmaster.json) lists 1.0.0.0. This fork uses [upstream a71380e](https://github.com/LeontopodiumNivale14/Explorers-Icebox/tree/a71380ec2660125bff9ab6c0df3465dcef56bef7), version 1.1.0.3, Dalamud API 15. See [AGPL](LICENSE.md). Local build only.
+Modified 2026-12-15. [Publisher feed](https://raw.githubusercontent.com/LeontopodiumNivale14/MyDalamudPlugins/main/pluginmaster.json) lists 1.0.0.0. This fork uses [upstream a71380e](https://github.com/LeontopodiumNivale14/Explorers-Icebox/tree/a71380ec2660125bff9ab6c0df3465dcef56bef7), version 1.1.0.3, Dalamud API 15. See [AGPL](LICENSE.md).
 
 ## Use
 
-Load `ExplorersIcebox/bin/x64/Release/ExplorersIcebox.dll` as a Dalamud dev plugin alongside vnavmesh. Disable the original first because both share the plugin ID, settings and commands. On your own island open `/icebox` or `/explorersicebox`.
+Install Explorer’s Icebox Plus from the [Dalamud feed](https://raw.githubusercontent.com/kaldigo/DalamudPlugins/main/pluginmaster.json) alongside vnavmesh. Disable the original first because both register the same commands. Plus has its own ID and settings. On your own island open `/icebox` or `/explorersicebox`.
 
 * **Stockpile** defaults to 200 per material including seeds. Clear Use to exclude an item. Set an override from 0 to 999 or enter -1 to inherit the global target.
 * **Progression** defaults to currently obtainable materials for all unpaid steps. Full shows locked and manual items too. Next selects the earliest unpaid step with a material cost. Expand Remaining work to choose a landmark per empty plot. The defaults are Windmill, Tree Fort, Bathhouse, Windmill and Tree Fort. Select only designs you intend to unlock.

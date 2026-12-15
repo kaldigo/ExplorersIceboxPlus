@@ -5,12 +5,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Hooks>$(APPDATA)\XIVLauncher\addon\Hooks\dev</Hooks>
+    <Hooks Condition="'$(DALAMUD_HOME)' != ''">$(DALAMUD_HOME)</Hooks>
+    <Hooks Condition="'$(DALAMUD_HOME)' == ''">$(APPDATA)\XIVLauncher\addon\Hooks\dev</Hooks>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Lumina" HintPath="$(Hooks)\Lumina.dll" />
     <Reference Include="Lumina.Excel" HintPath="$(Hooks)\Lumina.Excel.dll" />
-    <Reference Include="ExplorersIcebox" HintPath="../ExplorersIcebox/bin/x64/Release/ExplorersIcebox.dll" />
+    <Reference Include="ExplorersIceboxPlus" HintPath="../ExplorersIcebox/bin/x64/Release/ExplorersIceboxPlus.dll" />
     <Reference Include="Dalamud" HintPath="$(Hooks)\Dalamud.dll" />
   </ItemGroup>
 </Project>

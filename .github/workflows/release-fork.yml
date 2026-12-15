@@ -1,0 +1,104 @@
+name: Release fork
+on:
+  push:
+    branches: [main]
+    paths: ['ExplorersIcebox/**', 'assets/**', 'Checks/**', 'tools/**', 'tests/**', '.github/workflows/release-fork.yml', '.github/actions/build/**']
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Exact merged source SHA; empty uses the workflow commit
+        required: false
+        type: string
+      base_commit:
+        description: Recorded pre-merge base for a routine upstream release
+        required: false
+        type: string
+      upstream_commit:
+        description: Recorded upstream tip for a routine upstream release
+        required: false
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: ExplorersIceboxPlus-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'kaldigo/ExplorersIceboxPlus'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_COMMIT: ${{ inputs.source_commit || github.sha }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          ref: ${{ inputs.source_commit || github.sha }}
+          fetch-depth: 0
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Verify source and routine-release eligibility
+        env:
+          BASE_COMMIT: ${{ inputs.base_commit }}
+          UPSTREAM_COMMIT: ${{ inputs.upstream_commit }}
+        shell: pwsh
+        run: |
+          git merge-base --is-ancestor $env:SOURCE_COMMIT "origin/$env:DEFAULT_BRANCH"
+          if ($LASTEXITCODE) { throw 'Release source is not merged into the default branch' }
+          if ($env:BASE_COMMIT -or $env:UPSTREAM_COMMIT) {
+            if (-not $env:BASE_COMMIT -or -not $env:UPSTREAM_COMMIT) { throw 'Incomplete routine release receipt' }
+            python tools/upstream_policy.py --base $env:BASE_COMMIT --upstream $env:UPSTREAM_COMMIT --head $env:SOURCE_COMMIT --output "$env:RUNNER_TEMP/release-policy.json"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            if (-not (Get-Content "$env:RUNNER_TEMP/release-policy.json" -Raw | ConvertFrom-Json).routine) { throw 'Sensitive upstream updates require manual review' }
+          }
+      - name: Plan unique release version
+        id: plan
+        uses: kaldigo/DalamudPlugins/.github/actions/plan-release@31a8406d314fad46cc01ab7255bcad1d110b8271
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          internal-name: ExplorersIceboxPlus
+          minimum-version: '1.1.0.3'
+          source-commit: ${{ inputs.source_commit || github.sha }}
+          tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      - name: Build the exact source at its planned version
+        if: steps.plan.outputs.skip != 'true'
+        uses: ./.github/actions/build
+        with:
+          release-version: ${{ steps.plan.outputs.version }}
+      - name: Run every release regression check
+        if: steps.plan.outputs.skip != 'true'
+        env:
+          EXPECTED_PLUGIN_VERSION: ${{ steps.plan.outputs.version }}
+        shell: pwsh
+        run: |
+          ./tools/check.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Package with source-specific release notes
+        if: steps.plan.outputs.skip != 'true'
+        env:
+          RELEASE_TAG: ${{ steps.plan.outputs.tag }}
+        shell: pwsh
+        run: |
+          python tools/package_release.py --tag $env:RELEASE_TAG
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Publish or recover the validated release and source feed
+        uses: kaldigo/DalamudPlugins/.github/actions/publish-release@31a8406d314fad46cc01ab7255bcad1d110b8271
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          prerelease: 'false'
+          default-branch: ${{ github.event.repository.default_branch }}
+      - name: Verify immutable stable publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.plan.outputs.tag }}
+        shell: pwsh
+        run: |
+          $release = gh api "repos/${{ github.repository }}/releases/tags/$env:RELEASE_TAG" | ConvertFrom-Json
+          if ($LASTEXITCODE -or -not $release.immutable -or $release.prerelease) { throw 'Expected an immutable stable release' }

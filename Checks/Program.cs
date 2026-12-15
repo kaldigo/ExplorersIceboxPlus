@@ -4,13 +4,31 @@ using ExplorersIcebox.Config;
 using System.Numerics;
 using static ExplorersIcebox.Util.ItemData;
 
-using var game = new Lumina.GameData(args.FirstOrDefault() ?? @"D:\Games\SquareEnix\FINAL FANTASY XIV - A Realm Reborn\game\sqpack");
-var data = new Progression(game.Excel);
 var routes = YamlConfig.LoadFromResource<GatherRoutes>("ExplorersIcebox.Routes.CustomRoutes.yaml").Routes;
 List<Circuit> Measure(int progress, bool flight) => routes.Select(r =>
     Planning.Measure(r.Key, r.Value, new(-268, 40, 226), true, flight, true, progress, _ => true)).ToList();
 var loops = Measure(45, true);
 
+if (args.Contains("--ci"))
+{
+    var settings = new GeneralConfig { StockTarget = 10, StockOverrides = new() { [Log_ID] = 2 }, StockExcluded = [Stone_ID] };
+    var yaml = Path.Combine(AppContext.BaseDirectory, "ci-settings.yaml");
+    YamlConfig.Save(settings, yaml);
+    var saved = YamlConfig.Load<GeneralConfig>(yaml);
+    if (saved.StockTarget != 10 || saved.StockOverrides[Log_ID] != 2 || !saved.StockExcluded.Contains(Stone_ID))
+        throw new Exception("Settings regression");
+    var targets = new Dictionary<int, int> { [Clay_ID] = 7, [Log_ID] = 1 };
+    var selection = Planning.Choose(targets, _ => 0, loops, _ => null, null, true);
+    if (loops.Count != 24 || selection.Route?.StartsWith("7:") != true || Planning.Advanced(selection, _ => 0)
+        || Planning.Choose(targets, _ => 10, loops, _ => null, null, true).Route != null
+        || Planning.Choose(targets, _ => 0, loops, _ => "Locked", null, true).Route != null)
+        throw new Exception("Planner regression");
+    Console.WriteLine("Embedded routes, config, overlapping yields, locks and stopping passed.");
+    return;
+}
+
+using var game = new Lumina.GameData(args.FirstOrDefault() ?? @"D:\Games\SquareEnix\FINAL FANTASY XIV - A Realm Reborn\game\sqpack");
+var data = new Progression(game.Excel);
 var embedded = new GatherRoutes { Routes = routes };
 int passed = 0;
 void Check(bool ok, string name)

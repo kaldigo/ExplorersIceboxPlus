@@ -73,7 +73,7 @@ public sealed class ExplorersIcebox : IDalamudPlugin
         Svc.Framework.Update += Tick;
         OnPluginLoad.UpdateItemNames();
     }
-    public string Name => "ExplorersIcebox";
+    public string Name => "ExplorersIceboxPlus";
 
     // Lazy-loaded static config accessor
     public static GeneralConfig C => Config ??= LoadConfig<GeneralConfig>();
