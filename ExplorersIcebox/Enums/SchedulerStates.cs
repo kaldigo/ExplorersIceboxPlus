@@ -9,5 +9,6 @@ internal enum IceBoxState
     SellToNpc = 3,
     RunRoute = 4,
     EndProcess = 5,
-    LeavingSellNpc = 6
+    LeavingSellNpc = 6,
+    Planning = 7
 }

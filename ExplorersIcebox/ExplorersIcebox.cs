@@ -83,6 +83,8 @@ public sealed class ExplorersIcebox : IDalamudPlugin
 
     public void Dispose()
     {
+        if (SchedulerMain.State == Enums.IceBoxState.Planning)
+            Safe(() => SchedulerMain.DisablePlugin());
         Safe(() => Svc.Framework.Update -= Tick);
         Safe(() => Svc.PluginInterface.UiBuilder.Draw -= windowSystem.Draw);
         ECommonsMain.Dispose();

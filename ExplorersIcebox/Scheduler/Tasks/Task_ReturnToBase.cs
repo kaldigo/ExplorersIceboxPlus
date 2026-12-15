@@ -6,17 +6,17 @@ namespace ExplorersIcebox.Scheduler.Tasks;
 
 internal static class Task_ReturnToBase
 {
-    public static void Enqueue()
+    public static void Enqueue(Action? arrived = null)
     {
-        P.taskManager.Enqueue(() => TeleportCheck(), "Returning to base");
+        P.taskManager.Enqueue(() => TeleportCheck(arrived), "Returning to base");
     }
 
-    internal static unsafe bool? TeleportCheck()
+    internal static unsafe bool? TeleportCheck(Action? arrived = null)
     {
         if (Player.DistanceTo(new Vector3(-268, 40, 226)) < 5)
         {
-            Svc.Log.Debug("Teleport has completed, moving onto check sell");
-            SchedulerMain.State = IceBoxState.CheckSell;
+            if (arrived != null) arrived();
+            else SchedulerMain.State = IceBoxState.CheckSell;
             return true;
         }
         if (!Player.IsBusy)

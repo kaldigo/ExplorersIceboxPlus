@@ -1,6 +1,7 @@
 using ExplorersIcebox.Enums;
 using ExplorersIcebox.Scheduler.Tasks;
 using ExplorersIcebox.Util;
+using ExplorersIcebox.Planner;
 using static ExplorersIcebox.Enums.IceBoxState;
 
 namespace ExplorersIcebox.Scheduler;
@@ -16,16 +17,22 @@ internal static class SchedulerMain
     }
     internal static bool DisablePlugin()
     {
+        PlannerRun.Reset();
         IslandHelper.LoopCounter = 0;
         P.taskManager.Abort();
-        P.navmesh.Stop();
         Task_SellItems.Reset();
         State = Idle;
+        Safe(() => P.navmesh.Stop());
         return true;
     }
 
     internal static void Tick()
     {
+        if (State == IceBoxState.Planning)
+        {
+            PlannerRun.Tick();
+            return;
+        }
         if (Throttles.GenericThrottle && P.taskManager.NumQueuedTasks == 0 && State != Idle)
         {
             switch (State)

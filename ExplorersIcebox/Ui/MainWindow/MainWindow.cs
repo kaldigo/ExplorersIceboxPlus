@@ -8,8 +8,8 @@ namespace ExplorersIcebox.Ui.MainWindow;
 
 internal class MainWindow : Window
 {
-    private readonly List<string> modeSelect = ["Ground XP", "Flying XP", "Material Grind"];
-    private int selectedModeIndex = C.ModeSelected;
+    private readonly List<string> modeSelect = ["Ground XP", "Flying XP", "Material Grind", "Stockpile", "Progression"];
+    private int selectedModeIndex = C.PlannerMode is 3 or 4 ? C.PlannerMode : Math.Clamp(C.ModeSelected, 0, 2);
 
     public int selectedRoute = C.routeSelected;
     public MainWindow() :
@@ -38,6 +38,7 @@ internal class MainWindow : Window
     public override void Draw()
     {
         ImGui.SetNextItemWidth(200);
+        using (ImRaii.Disabled(SchedulerMain.State != IceBoxState.Idle))
         if (ImGui.BeginCombo("Select Mode", modeSelect[selectedModeIndex]))
         {
             for (var i = 0; i < modeSelect.Count; i++)
@@ -45,7 +46,9 @@ internal class MainWindow : Window
                 var isSelected = (i == selectedModeIndex);
                 if (ImGui.Selectable(modeSelect[i], isSelected))
                 {
-                    C.ModeSelected = i;
+                    // Preserve a valid mode index if the original plugin reads this YAML.
+                    C.PlannerMode = i >= 3 ? i : 0;
+                    if (i < 3) C.ModeSelected = i;
                     selectedModeIndex = i;
                     C.Save();
                 }
@@ -59,7 +62,12 @@ internal class MainWindow : Window
             ImGui.EndCombo();
         }
 
-        var DisableSelection = selectedModeIndex < modeSelect.Count - 1;
+        if (selectedModeIndex >= 3)
+        {
+            Planner.PlannerUi.Draw(selectedModeIndex == 4);
+            return;
+        }
+        var DisableSelection = selectedModeIndex < 2;
 
         var selectedRouteIndex = C.routeSelected;
 

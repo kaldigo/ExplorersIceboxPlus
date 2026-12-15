@@ -6,6 +6,12 @@ public class GeneralConfig : IYamlConfig
 {
     public int CurrentConfigVersion { get; set; } = 0;
     public int ModeSelected { get; set; } = 0;
+    public int PlannerMode { get; set; }
+    public int StockTarget { get; set; } = 200;
+    public Dictionary<int,int> StockOverrides { get; set; } = new();
+    public HashSet<int> StockExcluded { get; set; } = new();
+    public int ProgressScope { get; set; } = 1;
+    public Dictionary<int,int> LandmarkChoices { get; set; } = new();
     public int routeSelected { get; set; } = 0;
 
     // The minimum amount of items you want to keep in your inventory
