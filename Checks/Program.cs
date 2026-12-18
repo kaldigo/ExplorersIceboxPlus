@@ -11,6 +11,12 @@ var loops = Measure(45, true);
 
 if (args.Contains("--ci"))
 {
+    var upstreamPath = Path.Combine(AppContext.BaseDirectory, "upstream-settings.yaml");
+    File.WriteAllText(upstreamPath, "modeSelected: 2\nrouteSelected: 7\nminimumItemKeep: 321\nskipSell: true\n");
+    var original = YamlConfig.Load<GeneralConfig>(upstreamPath);
+    if (original.ModeSelected != 2 || original.routeSelected != 7 || original.MinimumItemKeep != 321
+        || !original.SkipSell || original.PlannerMode != 0)
+        throw new Exception("Upstream Icebox configuration regression");
     var settings = new GeneralConfig { StockTarget = 10, StockOverrides = new() { [Log_ID] = 2 }, StockExcluded = [Stone_ID] };
     var yaml = Path.Combine(AppContext.BaseDirectory, "ci-settings.yaml");
     YamlConfig.Save(settings, yaml);

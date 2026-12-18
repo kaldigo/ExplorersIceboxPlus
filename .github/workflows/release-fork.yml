@@ -62,8 +62,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          internal-name: ExplorersIceboxPlus
-          minimum-version: '1.1.0.3'
+          internal-name: ExplorersIcebox
+          minimum-version: '1.1.0.4'
           source-commit: ${{ inputs.source_commit || github.sha }}
           tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
       - name: Build the exact source at its planned version

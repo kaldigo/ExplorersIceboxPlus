@@ -1,9 +1,0 @@
-{
-    "Author": "Ice, kaldigo",
-    "Name": "Explorer's Icebox Plus",
-    "Punchline": "Gather island materials for stockpiles and Sanctuary progression.",
-    "Description": "Plan gathering across 24 Island Sanctuary routes. Set stock targets or track building and tool requirements through rank 20. Use /icebox on your own island. Requires vnavmesh. Disable the original Explorer's Icebox first because it uses the same commands.",
-    "RepoUrl": "https://github.com/kaldigo/ExplorersIceboxPlus",
-    "ApplicableVersion": "any",
-    "Tags": ["Island Sanctuary", "Island", "Gathering"]
-}
