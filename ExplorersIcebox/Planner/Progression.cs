@@ -9,10 +9,28 @@ namespace ExplorersIcebox.Planner;
 internal sealed class Island
 {
     internal int Rank, Progress, Village, Cabin, Farm, Pasture;
-    internal bool Mount, Dive;
+    internal bool Mount, Dive, ZoneFlight, FarmCare, PastureCare;
     internal HashSet<int> Keys = [], Quests = [], Locked = [];
     internal int[] Workshops = new int[4], Granaries = new int[2], Landmarks = new int[5];
-    internal bool Flight => Rank >= 10 && Quests.Contains(4645);
+    internal bool Flight => ZoneFlight || (Rank >= 10 && Quests.Contains(4645));
+    internal bool CropTools => FarmCare || Keys.Contains(7);
+    internal bool PastureTools => PastureCare || Keys.Contains(8);
+
+    internal void ReadKeys(ReadOnlySpan<byte> flags)
+    {
+        // IslandState documents bit zero as the stone hatchet. The client
+        // helper instead indexes by row ID. The hatchet is permanent and
+        // precedes every other craft, so bit zero distinguishes the layouts.
+        Keys.Clear();
+        if (flags.IsEmpty) return;
+        int first = (flags[0] & 1) != 0 ? 0 : 1;
+        for (int key = 1; key <= 19; key++)
+        {
+            int bit = key - 1 + first;
+            if (bit / 8 < flags.Length && (flags[bit / 8] & (1 << (bit % 8))) != 0)
+                Keys.Add(key);
+        }
+    }
 }
 
 // Map v1, Island Sanctuary ranks 1-20. See PLANNER.md for sources and assumptions.
@@ -134,7 +152,8 @@ internal sealed class Progression
         Building(4, 0, 2); Fields(4, 2); Expand(4, 9, 500); Landmark(0);
         Tool(5, 3); Expand(5, 10, 1000); Building(5, 1, 1, 2); Building(5, 2, 1); Landmark(1);
         Tool(6, 4); Upgrade(6, 1, 2, 3); Building(6, 2, 2);
-        Tool(7, 5); Building(7, 0, 3); Fields(7, 3); Tool(7, 7); Tool(7, 8);
+        Tool(7, 5); Building(7, 0, 3); Fields(7, 3);
+        Tool(7, 7, s.CropTools); Tool(7, 8, s.PastureTools);
         Expand(7, 11, 1500); Building(7, 2, 1, 1); Building(7, 2, 2, 1); Landmark(2);
         Tool(8, 6); Upgrade(8, 1, 3, 3); Upgrade(8, 2, 3, 2);
         Expand(9, 12, 3000); Landmark(3); Vision(9, 27); Quest(9, 4645); Tool(9, 13);

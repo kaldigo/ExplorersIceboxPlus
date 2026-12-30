@@ -9,6 +9,18 @@ List<Circuit> Measure(int progress, bool flight) => routes.Select(r =>
     Planning.Measure(r.Key, r.Value, new(-268, 40, 226), true, flight, true, progress, _ => true)).ToList();
 var loops = Measure(45, true);
 
+var unlocks = new Island { Rank = 10, Pasture = 3 };
+if (unlocks.Flight || unlocks.PastureTools) throw new Exception("Rank and pasture level alone are insufficient");
+unlocks.ReadKeys([0x81, 0x10, 0x04]);
+if (!unlocks.Keys.SetEquals([1, 8, 13, 19])) throw new Exception("Zero-based island keys");
+unlocks.ReadKeys([0x02, 0x21, 0x08]);
+if (!unlocks.Keys.SetEquals([1, 8, 13, 19])) throw new Exception("Row-indexed island keys");
+unlocks.ReadKeys([]);
+unlocks.PastureCare = true;
+unlocks.ZoneFlight = true;
+if (!unlocks.Flight || !unlocks.PastureTools || unlocks.CropTools)
+    throw new Exception("Flight and handed-in pasture tools");
+
 if (args.Contains("--ci"))
 {
     var upstreamPath = Path.Combine(AppContext.BaseDirectory, "upstream-settings.yaml");
@@ -83,6 +95,24 @@ Plan Pick(int deficit, string? current = null) => Planning.Choose(new() { [1] = 
 Check(Pick(1).Route == "A", "cap surplus, value overlap");
 Check(Pick(20).Route == "B" && Pick(3, "A").Route == "A", "amortize travel, avoid unnecessary switches");
 var steps = data.Steps(new(), []);
+var worker = data.Steps(unlocks, []);
+Check(worker.Single(m => m.Name.Contains("Pastureworker")).Paid &&
+    !worker.Single(m => m.Name.Contains("Cropworker")).Paid, "pasture hand-in independent of crop tools");
+unlocks.PastureCare = false;
+unlocks.FarmCare = true;
+worker = data.Steps(unlocks, []);
+Check(!worker.Single(m => m.Name.Contains("Pastureworker")).Paid &&
+    worker.Single(m => m.Name.Contains("Cropworker")).Paid, "farm hand-in independent of pasture tools");
+unlocks.Mount = true;
+var flightTarget = new GeneralConfig { StockTarget = 0, StockOverrides = new() { [MulticoloredIsleblooms_ID] = 1 } };
+Plan FlightPlan() => Planning.Build(data, unlocks, false, flightTarget, embedded, _ => 0, null, true);
+Check(FlightPlan().Route != null && !unlocks.Quests.Contains(4645), "live flight opens flying routes without a quest flag");
+unlocks.ZoneFlight = false;
+Check(FlightPlan().Route == null, "locked flight still blocks flying routes");
+unlocks.Quests.Add(4645);
+Check(FlightPlan().Route != null, "quest and rank fallback");
+unlocks.Rank = 9;
+Check(FlightPlan().Route == null, "quest alone cannot unlock flight");
 var first = Planning.Requirements(steps, Scope.Next, data.Recipes, _ => 0);
 Check(first.Count == 3 && first[Branch_ID] == 2 && first[Stone_ID] == 2 && first[PalmLeaf_ID] == 3, "initial hatchet from recipe material and pouch zero");
 var cabin = Planning.Requirements(data.Steps(new() { Progress = 5 }, []), Scope.Next, data.Recipes, _ => 0);

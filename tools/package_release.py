@@ -26,7 +26,7 @@ def package(tag):
     manifest.update(DownloadLinkInstall=url, DownloadLinkUpdate=url, DownloadLinkTesting=url,
                     IsTestingExclusive=False, RepoUrl=f'https://github.com/{REPO}',
                     IconUrl=f'https://raw.githubusercontent.com/{REPO}/{tag}/assets/icon.png',
-                    Changelog="Restores the original Icebox identity and settings path. Includes Stockpile and Progression. Disable the retired Plus build before switching.")
+                    Changelog="Detects island flight directly and recognizes worker tools after hand-in. Shows flight and worker tool status in Stockpile and Progression.")
     # Use only the SDK packager's declared runtime output, excluding personal/build files.
     output = ROOT / 'artifacts'
     output.mkdir(exist_ok=True)

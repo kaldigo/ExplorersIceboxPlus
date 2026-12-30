@@ -7,6 +7,7 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.MJI;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using System.Collections.Generic;
+using Dalamud.Game.ClientState.Conditions;
 
 namespace ExplorersIcebox.Planner;
 
@@ -37,10 +38,13 @@ internal static class PlannerRun
         {
             Rank = state.CurrentRank, Progress = state.CurrentProgress, Village = state.VillageDevelopmentLevel,
             Cabin = state.CabinLevel, Farm = state.Farm.Level, Pasture = state.Pasture.Level,
-            Mount = PlayerState.Instance()->IsMountUnlocked(1), Dive = QuestManager.IsQuestComplete(2484)
+            FarmCare = state.Farm.EligibleForCare != 0 || state.FarmDailyCareFee > 0,
+            PastureCare = state.Pasture.EligibleForCare != 0 || state.PastureUnderCare || state.PastureDailyCareFee > 0,
+            ZoneFlight = PlayerState.Instance()->CanFly || Svc.Condition[ConditionFlag.InFlight],
+            Mount = PlayerState.Instance()->IsMountUnlocked(1) || Svc.Condition[ConditionFlag.Mounted],
+            Dive = QuestManager.IsQuestComplete(2484)
         };
-        for (ushort key = 1; key <= 19; key++)
-            if (m->IsKeyItemUnlocked(key)) s.Keys.Add(key);
+        s.ReadKeys(state.UnlockedKeyItems);
         foreach (int id in Data.Quests.Keys)
             if (QuestManager.IsQuestComplete((ushort)id)) s.Quests.Add(id);
         foreach (int id in ItemData.IslandItems.Keys)

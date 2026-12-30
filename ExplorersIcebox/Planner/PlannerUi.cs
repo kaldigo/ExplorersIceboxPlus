@@ -45,6 +45,9 @@ internal static class PlannerUi
             return;
         }
 
+        ImGui.TextWrapped($"Flight {(island.Flight ? "unlocked" : "locked")}   " +
+            $"Pasture tools {(island.PastureTools ? "done" : "needed")}   " +
+            $"Crop tools {(island.CropTools ? "done" : "needed")}");
         using (ImRaii.Disabled(PlannerRun.Active))
         {
             if (progress) DrawMilestones(island);

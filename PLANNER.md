@@ -16,11 +16,11 @@ Install Explorer's Icebox from the [Dalamud feed](https://raw.githubusercontent.
 
 * MJIRecipe → MJIRecipeMaterial → MJIItemPouch resolves 19 permanent crafts. MJIBuilding and MJILandmark use pouch indices directly. Pouch zero is palm leaf. MJIFarmPastureRank rank data Unknown1 gives expansion fees. MJIVillageDevelopment Unknown6 links builder keys to paid stages.
 * Completion uses island key flags, development, facility levels, landmark IDs, vision and quest progress. Workshop/granary levels are zero-based on occupied plots. Timed construction follows the reported level, so recheck after finalizing a pending upgrade.
-* MJIGatheringItem Unknown0 → MJIGatheringTool Unknown0 selects key flags. Pouch locks also apply. Mount, flight (rank 10 and quest 4645), [diving](https://ffxiv.consolegameswiki.com/wiki/In_Soroban_We_Trust) (2484), Mountain Hollow (progress 35) and Mother Lode (42) gate routes.
+* MJIGatheringItem Unknown0 → MJIGatheringTool Unknown0 selects key flags. The permanent hatchet anchors the first bit. Care eligibility or active care also counts after handing in the respective worker tools. Pouch locks still apply. Flight uses the zone flag or active flight, with rank 10 and quest 4645 as a fallback. Mount, [diving](https://ffxiv.consolegameswiki.com/wiki/In_Soroban_We_Trust) (2484), Mountain Hollow (progress 35) and Mother Lode (42) also gate routes.
 * The scheduler estimates useful units per second over repeat batches. It uses path distance at 6/10/20 yalms per second on foot, mounted or flying, 2.5 seconds per node and 8 seconds for a return. These are estimates. It re-reads inventory after each lap.
 
 ## Checks
 
-Run `dotnet build ExplorersIcebox.sln -c Release`, then `dotnet run --project Checks` (optional `-- "path to game\sqpack"`). 31 offline checks passed using the Release DLL, its 24 embedded loops and local game sheets. Includes YAML persistence, locks, shared ingredients, route cost, stopping and complete simulated runs. NuGet reports six advisories for the inherited ImageSharp 3.1.12 dependency.
+Run `dotnet build ExplorersIcebox.sln -c Release`, then `dotnet run --project Checks` (optional `-- "path to game\sqpack"`). 37 offline checks passed using the Release DLL, its 24 embedded loops and local game sheets. Includes YAML persistence, locks, shared ingredients, route cost, stopping and complete simulated runs. NuGet reports advisories for the inherited ImageSharp 3.1.12 and YamlDotNet 18.0.0 dependencies.
 
 No live Dalamud or in-game test. Verify the UI, island flags, inventory timing, return and movement on a small target before an extended run.
