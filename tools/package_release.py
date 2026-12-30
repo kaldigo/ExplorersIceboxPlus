@@ -26,7 +26,7 @@ def package(tag):
     manifest.update(DownloadLinkInstall=url, DownloadLinkUpdate=url, DownloadLinkTesting=url,
                     IsTestingExclusive=False, RepoUrl=f'https://github.com/{REPO}',
                     IconUrl=f'https://raw.githubusercontent.com/{REPO}/{tag}/assets/icon.png',
-                    Changelog="Detects island flight directly and recognizes worker tools after hand-in. Shows flight and worker tool status in Stockpile and Progression.")
+                    Changelog="Cross-checks granary and workshop levels against island building models. Progression now shows the detected levels. Hover over them for details.")
     # Use only the SDK packager's declared runtime output, excluding personal/build files.
     output = ROOT / 'artifacts'
     output.mkdir(exist_ok=True)

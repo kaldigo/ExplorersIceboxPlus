@@ -85,6 +85,13 @@ internal static class PlannerUi
         }
         var data = PlannerRun.Data;
         ImGui.TextWrapped($"Rank {s.Rank} / 20   " + data.Visions.GetValueOrDefault(s.Progress, "Unknown vision"));
+        ImGui.TextWrapped($"Granary levels {string.Join(", ", s.Granaries)}    Workshop levels {string.Join(", ", s.Workshops)}");
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.BeginTooltip();
+            ImGui.TextUnformatted("Paid levels, highest first. Zero means no building detected.\n" + s.FacilityDetails);
+            ImGui.EndTooltip();
+        }
         var outstanding = data.Steps(s, C.LandmarkChoices).Where(m => !m.Paid).ToList();
         var first = outstanding.FirstOrDefault(m => m.Cost.Count > 0);
         ImGui.TextWrapped(first == null ? "No unpaid material steps." : $"Next material step: R{first.Rank} {first.Name}");

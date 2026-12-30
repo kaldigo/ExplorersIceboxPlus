@@ -54,17 +54,19 @@ internal static class PlannerRun
         for (int i = 0; i < s.Workshops.Length; i++)
         {
             var w = state.Workshops[i];
-            s.Workshops[i] = w.PlaceId == 0 ? 0 : w.BuildingLevel + 1;
+            s.Workshops[i] = Island.PlacedLevel(w.PlaceId, w.BuildingLevel, w.GlamourLevel);
         }
         for (int i = 0; i < s.Granaries.Length; i++)
         {
             var g = state.Granaries[i];
-            s.Granaries[i] = g.PlaceId == 0 ? 0 : g.BuildingLevel + 1;
+            s.Granaries[i] = Island.PlacedLevel(g.PlaceId, g.BuildingLevel, g.GlamourLevel);
+            s.FacilityDetails += $"Granary {i + 1}: plot {g.PlaceId}, raw level {g.BuildingLevel}, appearance {g.GlamourLevel}, construction {g.UnderConstruction}\n";
         }
         for (int i = 0; i < s.Landmarks.Length; i++)
             s.Landmarks[i] = state.LandmarkIds[i];
-        Array.Sort(s.Workshops, (a, b) => b.CompareTo(a));
-        Array.Sort(s.Granaries, (a, b) => b.CompareTo(a));
+        var models = m->BuildingPlacements.ToArray().Select(p => (uint)p.SgbId).ToArray();
+        s.FacilityDetails += "Plot models: " + string.Join(", ", models);
+        Data.ReadModels(s, models);
         return s;
     }
 

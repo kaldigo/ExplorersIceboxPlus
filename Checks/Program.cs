@@ -9,6 +9,12 @@ List<Circuit> Measure(int progress, bool flight) => routes.Select(r =>
     Planning.Measure(r.Key, r.Value, new(-268, 40, 226), true, flight, true, progress, _ => true)).ToList();
 var loops = Measure(45, true);
 
+int[] facilities = [Island.PlacedLevel(3, 0, 1), Island.PlacedLevel(5, 0, 0)];
+Island.Reconcile(facilities, [2, 2]);
+if (!facilities.SequenceEqual([2, 2]) || Island.PlacedLevel(0, 4, 4) != 0 ||
+    Island.PlacedLevel(4, 3, 0) != 4 || Island.PlacedLevel(4, 0, 1) != 2)
+    throw new Exception("Facility level detection regression");
+
 var unlocks = new Island { Rank = 10, Pasture = 3 };
 if (unlocks.Flight || unlocks.PastureTools) throw new Exception("Rank and pasture level alone are insufficient");
 unlocks.ReadKeys([0x81, 0x10, 0x04]);
@@ -95,6 +101,25 @@ Plan Pick(int deficit, string? current = null) => Planning.Choose(new() { [1] = 
 Check(Pick(1).Route == "A", "cap surplus, value overlap");
 Check(Pick(20).Route == "B" && Pick(3, "A").Route == "A", "amortize travel, avoid unnecessary switches");
 var steps = data.Steps(new(), []);
+var pair = new Island { Granaries = [1, 1] };
+data.ReadModels(pair, [29936, 29871, 29936, 0, 0, 0]);
+Check(pair.Granaries.SequenceEqual([2, 2]) && pair.Workshops.SequenceEqual([2, 0, 0, 0]),
+    "two Granary II models correct stale level I readings independently of Workshop II");
+var granarySteps = data.Steps(pair, []).Where(m => m.Name.StartsWith("Granary")).ToList();
+Check(granarySteps.Count(m => m.Paid) == 4 && granarySteps.First(m => !m.Paid).Name == "Granary 1 - level 3",
+    "both granaries paid through II and next upgrade is III");
+var tierThree = Planning.Requirements(granarySteps, Scope.Next, data.Recipes, _ => 0);
+Check(tierThree.Count == 5 && tierThree.GetValueOrDefault(37580) == 3 && tierThree[IronOre_ID] == 15,
+    "next granary materials use the level III recipe");
+var mixed = new Island { Granaries = [1, 4] };
+data.ReadModels(mixed, [32569, 29949]);
+Check(mixed.Granaries.SequenceEqual([4, 1]), "different plot order cannot duplicate a higher granary");
+var pending = new Island { Granaries = [1, 0] };
+data.ReadModels(pending, [29937, 0, 999999]);
+Check(pending.Granaries.SequenceEqual([2, 0]), "paid construction counted once, unknown models ignored");
+var older = new Island { Granaries = [3, 5] };
+data.ReadModels(older, [29936, 29949]);
+Check(older.Granaries.SequenceEqual([5, 3]), "lower appearances never downgrade completed facilities");
 var worker = data.Steps(unlocks, []);
 Check(worker.Single(m => m.Name.Contains("Pastureworker")).Paid &&
     !worker.Single(m => m.Name.Contains("Cropworker")).Paid, "pasture hand-in independent of crop tools");

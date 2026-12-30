@@ -12,6 +12,29 @@ internal sealed class Island
     internal bool Mount, Dive, ZoneFlight, FarmCare, PastureCare;
     internal HashSet<int> Keys = [], Quests = [], Locked = [];
     internal int[] Workshops = new int[4], Granaries = new int[2], Landmarks = new int[5];
+    internal string FacilityDetails = "";
+
+    internal static int PlacedLevel(int place, int level, int appearance)
+    {
+        if (place == 0) return 0;
+        // An older appearance must never lower the actual level. Ignore sentinel bytes.
+        int actual = level is >= 0 and < 5 ? level + 1 : 0;
+        int visible = appearance is >= 0 and < 5 ? appearance + 1 : 0;
+        return Math.Max(actual, visible);
+    }
+
+    internal static void Reconcile(int[] levels, IEnumerable<int> models)
+    {
+        // Native facility indices and visual plot indices are unrelated. Compare
+        // both inventories highest-first, so one building cannot fill two slots.
+        Array.Sort(levels, (a, b) => b.CompareTo(a));
+        int i = 0;
+        foreach (int level in models.OrderByDescending(n => n).Take(levels.Length))
+        {
+            levels[i] = Math.Max(levels[i], level);
+            i++;
+        }
+    }
     internal bool Flight => ZoneFlight || (Rank >= 10 && Quests.Contains(4645));
     internal bool CropTools => FarmCare || Keys.Contains(7);
     internal bool PastureTools => PastureCare || Keys.Contains(8);
@@ -42,6 +65,7 @@ internal sealed class Progression
     private readonly Dictionary<int, string> visionTitles = [];
     internal readonly Dictionary<int, int> Tools = [];
     private readonly Dictionary<(int Type, int Level), Dictionary<int, int>> buildings = [];
+    private readonly Dictionary<uint, (int Type, int Level)> facilityModels = [];
     private readonly Dictionary<int, Dictionary<int, int>> landmarks = [];
     private readonly Dictionary<int, int> keys = [];
     private readonly Dictionary<int, int> expansions = [];
@@ -91,7 +115,14 @@ internal sealed class Progression
         }
         foreach (var group in excel.GetSubrowSheet<MJIBuilding>())
             foreach (var row in group)
+            {
                 buildings[((int)row.RowId, row.SubrowId + 1)] = Cost(row.Material, row.Amount);
+                if (row.RowId is not (1 or 2)) continue;
+                // Includes construction models. Their materials have already been paid.
+                foreach (var model in row.Sgb)
+                    if (model.RowId != 0)
+                        facilityModels[model.RowId] = ((int)row.RowId, row.SubrowId + 1);
+            }
         foreach (var row in excel.GetSheet<MJILandmark>().Where(r => r.RowId != 0))
         {
             Landmarks[(int)row.RowId] = row.Name.Value.Text.ToString();
@@ -99,6 +130,13 @@ internal sealed class Progression
         }
         if (keys.Count != 19 || buildings.Count != 15 || expansions.Count != 5)
             throw new InvalidOperationException("Unrecognized island progression data. Review mapping v1.");
+    }
+
+    internal void ReadModels(Island s, IEnumerable<uint> models)
+    {
+        var plots = models.Select(id => facilityModels.GetValueOrDefault(id)).ToArray();
+        Island.Reconcile(s.Workshops, plots.Where(p => p.Type == 1).Select(p => p.Level));
+        Island.Reconcile(s.Granaries, plots.Where(p => p.Type == 2).Select(p => p.Level));
     }
 
     internal List<Milestone> Steps(Island s, Dictionary<int, int> choices)
