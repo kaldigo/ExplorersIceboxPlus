@@ -27,8 +27,9 @@ internal static class Planning
         {
             if (!progress && config.StockExcluded.Contains(id)) return "Excluded";
             if (!data.Tools.TryGetValue(id, out int key)) return "Manual / unsupported";
-            if (key != 0 && !s.Keys.Contains(key)) return "Tool locked";
-            return s.Locked.Contains(id) ? "Island locked" : null;
+            // Pouch visibility can lag first gathering. Check the tool here
+            // and let Measure enforce movement and area access per route.
+            return key != 0 && !s.Keys.Contains(key) ? "Tool locked" : null;
         }
         var targets = progress
             ? Requirements(data.Steps(s, config.LandmarkChoices), (Scope)config.ProgressScope, data.Recipes, owned)

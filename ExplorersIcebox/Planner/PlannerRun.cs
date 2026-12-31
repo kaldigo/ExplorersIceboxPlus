@@ -47,8 +47,6 @@ internal static class PlannerRun
         s.ReadKeys(state.UnlockedKeyItems);
         foreach (int id in Data.Quests.Keys)
             if (QuestManager.IsQuestComplete((ushort)id)) s.Quests.Add(id);
-        foreach (int id in ItemData.IslandItems.Keys)
-            if (m->IsItemLocked((uint)id)) s.Locked.Add(id);
 
         // A placed building's level is a zero-based MJIBuilding subrow.
         for (int i = 0; i < s.Workshops.Length; i++)

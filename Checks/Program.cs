@@ -90,9 +90,20 @@ s.Keys.Add(3);
 s.Mount = false;
 Check(Run().Route == null, "mount gate");
 s.Mount = true;
-s.Locked.Add(Clay_ID);
-Check(Run().Route == null, "pouch gate");
-s.Locked.Clear();
+var opalIsland = new Island { Rank = 9, Progress = 28, Mount = true, Keys = [1, 13] };
+var opalConfig = new GeneralConfig { StockTarget = 0, StockOverrides = new() { [WoodOpal_ID] = 8 } };
+Plan Opals(bool progress = false) => Planning.Build(data, opalIsland, progress, opalConfig, embedded, Count, null, true);
+var opals = Opals();
+Check(data.Tools[WoodOpal_ID] == 13 && opals.Rows.Single(r => r.Id == WoodOpal_ID).Status == "Queued"
+    && loops.Single(l => l.Name == opals.Route).Drops.ContainsKey(WoodOpal_ID), "first Wood Opal can be gathered without flight with iron hatchet");
+Check(Opals(true).Rows.Single(r => r.Id == WoodOpal_ID).Status == "Queued", "progression can gather undiscovered Wood Opal");
+opalIsland.Keys.Remove(13);
+Check(Opals().Route == null && Opals(true).Rows.Single(r => r.Id == WoodOpal_ID).Status == "Tool locked",
+    "Wood Opal still requires the iron hatchet in both modes");
+opalIsland.Keys.Add(13);
+opalConfig.StockExcluded.Add(WoodOpal_ID);
+Check(Opals().Route == null && Opals(true).Rows.Single(r => r.Id == WoodOpal_ID).Status == "Queued",
+    "Wood Opal stock exclusion remains independent of progression");
 config.StockTarget = 200;
 Check(Run().Rows.Single(r => r.Id == Log_ID).Target == 200, "global stock");
 Circuit a = new("A", 5, 10, new() { [1] = 1, [2] = 1 }, null);

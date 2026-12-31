@@ -10,7 +10,7 @@ internal sealed class Island
 {
     internal int Rank, Progress, Village, Cabin, Farm, Pasture;
     internal bool Mount, Dive, ZoneFlight, FarmCare, PastureCare;
-    internal HashSet<int> Keys = [], Quests = [], Locked = [];
+    internal HashSet<int> Keys = [], Quests = [];
     internal int[] Workshops = new int[4], Granaries = new int[2], Landmarks = new int[5];
     internal string FacilityDetails = "";
 
