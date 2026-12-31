@@ -3,7 +3,7 @@
     "Author": "Ice",
     "Name": "Explorer's Icebox",
     "InternalName": "ExplorersIcebox",
-    "AssemblyVersion": "1.1.0.7",
+    "AssemblyVersion": "1.1.0.8",
     "Description": "A little helper that lets you level up, or gather all the materials on Island Sanctary. Requires Navmesh & Visland.\nPop open a cold one while the tedious parts of exploration is handled by your good friend cousin robby",
     "ApplicableVersion": "any",
     "Tags": [
@@ -18,12 +18,12 @@
     "LoadPriority": 0,
     "Punchline": "What if, we held hands underneath the quartz mountain.",
     "AcceptsFeedback": true,
-    "DownloadLinkInstall": "https://github.com/kaldigo/ExplorersIceboxPlus/releases/download/v1.1.0.7/ExplorersIcebox.zip",
-    "DownloadLinkUpdate": "https://github.com/kaldigo/ExplorersIceboxPlus/releases/download/v1.1.0.7/ExplorersIcebox.zip",
-    "DownloadLinkTesting": "https://github.com/kaldigo/ExplorersIceboxPlus/releases/download/v1.1.0.7/ExplorersIcebox.zip",
+    "DownloadLinkInstall": "https://github.com/kaldigo/ExplorersIceboxPlus/releases/download/v1.1.0.8/ExplorersIcebox.zip",
+    "DownloadLinkUpdate": "https://github.com/kaldigo/ExplorersIceboxPlus/releases/download/v1.1.0.8/ExplorersIcebox.zip",
+    "DownloadLinkTesting": "https://github.com/kaldigo/ExplorersIceboxPlus/releases/download/v1.1.0.8/ExplorersIcebox.zip",
     "IsTestingExclusive": false,
     "RepoUrl": "https://github.com/kaldigo/ExplorersIceboxPlus",
-    "IconUrl": "https://raw.githubusercontent.com/kaldigo/ExplorersIceboxPlus/v1.1.0.7/assets/icon.png",
-    "Changelog": "Cross-checks granary and workshop levels against island building models. Progression now shows the detected levels. Hover over them for details."
+    "IconUrl": "https://raw.githubusercontent.com/kaldigo/ExplorersIceboxPlus/v1.1.0.8/assets/icon.png",
+    "Changelog": "Fixes false Island locked results for Wood Opal and other gatherable materials in Stockpile and Progression. Tool, movement and area requirements still apply."
   }
 ]
